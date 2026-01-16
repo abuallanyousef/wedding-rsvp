@@ -1,173 +1,572 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Wedding RSVP</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wedding RSVP</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-            margin: 0;
-            padding: 0;
-        }
+  <!-- If you already have CSS file, keep it. Otherwise this page still looks fine. -->
+  <link rel="stylesheet" href="css/rsvp.css" />
 
-        .container {
-            max-width: 520px;
-            margin: 40px auto;
-            background: #ffffff;
-            padding: 25px 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        p.subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        input, select, textarea, button {
-            width: 100%;
-            margin-top: 6px;
-            padding: 10px;
-            font-size: 14px;
-            box-sizing: border-box;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        button {
-            margin-top: 25px;
-            background-color: #1a73e8;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        button:hover {
-            background-color: #155ab6;
-        }
-
-        .note {
-            font-size: 12px;
-            color: #777;
-            margin-top: 10px;
-            text-align: center;
-        }
-
-        .success {
-            margin-top: 20px;
-            padding: 12px;
-            background: #e6f4ea;
-            color: #137333;
-            border-radius: 4px;
-            display: none;
-        }
-    </style>
+  <style>
+    /* Minimal fallback styles (safe even if rsvp.css exists) */
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 24px; }
+    h1 { margin: 0 0 6px 0; font-size: 44px; }
+    .sub { margin: 0 0 18px 0; color: #444; }
+    .banner { border: 1px solid #cfe9d3; background: #eaf7ee; padding: 14px; border-radius: 10px; margin: 14px 0; }
+    .banner strong { font-size: 20px; }
+    .error { border-color: #f3c2c2; background: #fdecec; }
+    .card { border: 1px solid #e6e6e6; border-radius: 14px; padding: 18px; margin-top: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
+    label { font-weight: 700; display: block; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #d6d6d6; font-size: 16px; box-sizing: border-box; }
+    textarea { min-height: 90px; }
+    .muted { color: #666; }
+    .btn { padding: 12px 18px; border-radius: 12px; border: 1px solid #cfcfcf; background: #eee; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #e5e5e5; }
+    .topline { margin-top: 10px; }
+    .comp-header { display:flex; justify-content: space-between; align-items: center; margin: 6px 0 12px; }
+    .comp-header .muted { margin: 0; }
+    .comp-row { display:grid; grid-template-columns: 1.2fr 1.8fr 0.7fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+    @media (max-width: 820px) { .comp-row { grid-template-columns: 1fr; } }
+    .small-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid #ddd; background: #f5f5f5; cursor:pointer; }
+    .hint { font-size: 13px; color:#666; margin-top: 6px; }
+  </style>
 </head>
+
 <body>
+  <h1>Wedding RSVP</h1>
+  <p class="sub">Invitation-only. Do not forward this link. RSVP required by <strong>30 April 2026</strong>. Guests must be <strong>18+</strong>.</p>
 
-<div class="container">
-    <h1>Wedding RSVP</h1>
-    <p class="subtitle">Please confirm your attendance</p>
+  <div id="statusBox" class="banner" style="display:none;"></div>
 
+  <div id="welcomeBox" class="banner" style="display:none;">
+    <div><strong>Welcome: <span id="welcomeName">Guest</span></strong></div>
+    <div class="muted">Token status: <span id="tokenStatus">ACTIVE</span></div>
+  </div>
+
+  <div class="card">
     <form id="rsvpForm">
-
-        <label for="firstName">First Name</label>
-        <input id="firstName" name="firstName" required>
-
-        <label for="lastName">Last Name</label>
-        <input id="lastName" name="lastName" required>
-
-        <label for="category">Attendee Category</label>
-        <select id="category" name="category" required>
-            <option value="">-- Select --</option>
-            <option>Family</option>
-            <option>Uncle</option>
-            <option>Cousin</option>
-            <option>Friend</option>
-            <option>Neighbor</option>
-            <option>Relative</option>
-        </select>
-
-        <label for="country">Country of Residence</label>
-        <input id="country" name="country" placeholder="e.g. Canada" required>
-
-        <label for="email">Email Address</label>
-        <input id="email" name="email" type="email" required>
-
-        <label for="mobile">Mobile Number (with country code)</label>
-        <input id="mobile" name="mobile" placeholder="+1 416 555 1234" required>
-
-        <label for="attendance">Will you attend?</label>
-        <select id="attendance" name="attendance" required>
-            <option value="">-- Select --</option>
+      <div class="row">
+        <div>
+          <label for="attendance">Attendance</label>
+          <select id="attendance" required>
             <option value="YES">Yes, I will attend</option>
-            <option value="NO">No, I regretfully cannot attend</option>
+            <option value="NO">No, I will not attend</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="totalAttending">Total attending (max 6)</label>
+          <input id="totalAttending" type="number" min="1" max="6" value="1" readonly />
+          <div class="hint">Auto-calculated: 1 (you) + companions</div>
+        </div>
+      </div>
+
+      <div class="row topline">
+        <div>
+          <label for="email">Email (mandatory)</label>
+          <input id="email" type="email" placeholder="name@example.com" required />
+        </div>
+
+        <div>
+          <label for="phone">Phone</label>
+          <input id="phone" type="tel" placeholder="+1 416 000 0000" />
+        </div>
+      </div>
+
+      <div class="row topline">
+        <div>
+          <label for="country">Country of residence</label>
+          <select id="country" required>
+            <option value="">-- Select country --</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gender">Gender</label>
+          <select id="gender">
+            <option value="">--</option>
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topline">
+        <label for="category">Category</label>
+        <select id="category" required>
+          <option value="">-- Select category --</option>
         </select>
+      </div>
 
-        <label for="companions">Companions (Wife / Son / Daughter)</label>
-        <textarea id="companions" name="companions"
-                  placeholder="Example: Wife + 2 children"></textarea>
-
-        <label for="notes">Notes (optional)</label>
-        <textarea id="notes" name="notes"></textarea>
-
-        <button type="submit">Submit RSVP</button>
-
-        <div class="success" id="successMessage">
-            Thank you! Your RSVP has been submitted successfully.
+      <div class="topline">
+        <div class="comp-header">
+          <div>
+            <label>Companions (optional)</label>
+            <p class="muted">Add up to 5 companions (total max 6 including you).</p>
+          </div>
+          <button type="button" id="addCompanionBtn" class="btn">Add Companion</button>
         </div>
 
-        <div class="note">
-            Your information is used only for event coordination and security.
-        </div>
+        <div id="companionsContainer"></div>
+      </div>
+
+      <div class="topline">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="Any notes..."></textarea>
+      </div>
+
+      <div class="topline">
+        <button id="submitBtn" type="submit" class="btn btn-primary">Submit RSVP</button>
+      </div>
     </form>
-</div>
+  </div>
 
 <script>
-    document.getElementById("rsvpForm").addEventListener("submit", function (e) {
-        e.preventDefault();
+(function() {
+  // ---------- CONFIG ----------
+  const API_VALIDATE = "/public/validate";
+  const API_RSVP     = "/public/rsvp";
 
-        const formData = new FormData(this);
-        const jsonData = Object.fromEntries(formData.entries());
+  // ISO-ish country list (common official names). Long list (~240+).
+  const COUNTRIES = [
+    "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan",
+    "Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi",
+    "Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo (Congo-Brazzaville)","Costa Rica","Côte d’Ivoire","Croatia","Cuba","Cyprus","Czechia",
+    "Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic",
+    "Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini (fmr. Swaziland)","Ethiopia",
+    "Fiji","Finland","France",
+    "Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana",
+    "Haiti","Holy See","Honduras","Hungary",
+    "Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy",
+    "Jamaica","Japan","Jordan",
+    "Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan",
+    "Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg",
+    "Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar (formerly Burma)",
+    "Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway",
+    "Oman",
+    "Pakistan","Palau","Palestine State","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal",
+    "Qatar",
+    "Romania","Russia","Rwanda",
+    "Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria",
+    "Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu",
+    "Uganda","Ukraine","United Arab Emirates","United Kingdom","United States of America","Uruguay","Uzbekistan",
+    "Vanuatu","Venezuela","Vietnam",
+    "Yemen",
+    "Zambia","Zimbabwe"
+  ];
 
-        fetch("/public/rsvp", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(jsonData)
-        })
-        .then(res => {
-            if (!res.ok) throw new Error("Submission failed");
-            return res.json();
-        })
-        .then(() => {
-            document.getElementById("successMessage").style.display = "block";
-            this.reset();
-        })
-        .catch(() => {
-            alert("Error submitting RSVP. Please try again.");
-        });
+  // Category dropdown (your list, deduplicated)
+  const CATEGORIES = [
+    "Family",
+    "Relative",
+    "Uncle",
+    "Maternal Uncle",
+    "Brother",
+    "Sister",
+    "Aunt",
+    "Paternal Aunt",
+    "Friend",
+    "Neighbor",
+    "Colleagues",
+    "VIP",
+    "Other"
+  ];
+
+  const RELATIONS = [
+    { value: "WIFE",     label: "Wife" },
+    { value: "SON",      label: "Son" },
+    { value: "DAUGHTER", label: "Daughter" },
+    { value: "FRIEND",   label: "Friend" },
+    { value: "OTHER",    label: "Other" }
+  ];
+
+  // relation -> default gender suggestion
+  const RELATION_DEFAULT_GENDER = {
+    "WIFE": "FEMALE",
+    "SON": "MALE",
+    "DAUGHTER": "FEMALE"
+  };
+
+  // ---------- DOM ----------
+  const statusBox = document.getElementById("statusBox");
+  const welcomeBox = document.getElementById("welcomeBox");
+  const welcomeName = document.getElementById("welcomeName");
+  const tokenStatusEl = document.getElementById("tokenStatus");
+
+  const form = document.getElementById("rsvpForm");
+  const submitBtn = document.getElementById("submitBtn");
+
+  const attendanceEl = document.getElementById("attendance");
+  const totalAttendingEl = document.getElementById("totalAttending");
+  const emailEl = document.getElementById("email");
+  const phoneEl = document.getElementById("phone");
+  const countryEl = document.getElementById("country");
+  const genderEl = document.getElementById("gender");
+  const categoryEl = document.getElementById("category");
+  const notesEl = document.getElementById("notes");
+
+  const companionsContainer = document.getElementById("companionsContainer");
+  const addCompanionBtn = document.getElementById("addCompanionBtn");
+
+  // ---------- STATE ----------
+  let token = null;
+
+  // ---------- HELPERS ----------
+  function showStatus(type, html) {
+    statusBox.classList.remove("error");
+    if (type === "error") statusBox.classList.add("error");
+    statusBox.innerHTML = html;
+    statusBox.style.display = "block";
+  }
+
+  function hideStatus() {
+    statusBox.style.display = "none";
+    statusBox.innerHTML = "";
+    statusBox.classList.remove("error");
+  }
+
+  function qparam(name) {
+    const url = new URL(window.location.href);
+    return url.searchParams.get(name);
+  }
+
+  function setLoading(isLoading) {
+    submitBtn.disabled = isLoading;
+    addCompanionBtn.disabled = isLoading;
+    submitBtn.textContent = isLoading ? "Submitting..." : "Submit RSVP";
+  }
+
+  function normalizeBlankToNull(v) {
+    if (v === undefined || v === null) return null;
+    const s = String(v).trim();
+    return s.length === 0 ? null : s;
+  }
+
+  function companionsCount() {
+    return companionsContainer.querySelectorAll(".comp-row").length;
+  }
+
+  function updateTotalAttending() {
+    const total = 1 + companionsCount();
+    totalAttendingEl.value = String(total);
+    // Enforce UI limits
+    if (companionsCount() >= 5) {
+      addCompanionBtn.disabled = true;
+    } else {
+      addCompanionBtn.disabled = false;
+    }
+  }
+
+  function buildSelectOptions(selectEl, items) {
+    for (const item of items) {
+      const opt = document.createElement("option");
+      opt.value = item;
+      opt.textContent = item;
+      selectEl.appendChild(opt);
+    }
+  }
+
+  function buildCountryDropdown() {
+    // Add countries sorted (already nearly sorted, but ensure)
+    const sorted = [...COUNTRIES].sort((a,b) => a.localeCompare(b));
+    for (const c of sorted) {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      countryEl.appendChild(opt);
+    }
+  }
+
+  function buildCategoryDropdown() {
+    for (const c of CATEGORIES) {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      categoryEl.appendChild(opt);
+    }
+  }
+
+  function companionRowTemplate() {
+    const row = document.createElement("div");
+    row.className = "comp-row";
+
+    // Relation
+    const relWrap = document.createElement("div");
+    const relLabel = document.createElement("label");
+    relLabel.textContent = "Relation";
+    const relSel = document.createElement("select");
+    relSel.className = "comp-relation";
+    relSel.innerHTML = `<option value="">--</option>` + RELATIONS.map(r => `<option value="${r.value}">${r.label}</option>`).join("");
+    relWrap.appendChild(relLabel);
+    relWrap.appendChild(relSel);
+
+    // Name
+    const nameWrap = document.createElement("div");
+    const nameLabel = document.createElement("label");
+    nameLabel.textContent = "Name";
+    const nameInp = document.createElement("input");
+    nameInp.className = "comp-name";
+    nameInp.type = "text";
+    nameInp.placeholder = "Companion name";
+    nameWrap.appendChild(nameLabel);
+    nameWrap.appendChild(nameInp);
+
+    // Age
+    const ageWrap = document.createElement("div");
+    const ageLabel = document.createElement("label");
+    ageLabel.textContent = "Age";
+    const ageInp = document.createElement("input");
+    ageInp.className = "comp-age";
+    ageInp.type = "number";
+    ageInp.min = "0";
+    ageInp.max = "120";
+    ageInp.placeholder = "Age";
+    ageWrap.appendChild(ageLabel);
+    ageWrap.appendChild(ageInp);
+
+    // Gender
+    const genWrap = document.createElement("div");
+    const genLabel = document.createElement("label");
+    genLabel.textContent = "Gender";
+    const genSel = document.createElement("select");
+    genSel.className = "comp-gender";
+    genSel.innerHTML = `
+      <option value="">--</option>
+      <option value="MALE">Male</option>
+      <option value="FEMALE">Female</option>
+    `;
+    genWrap.appendChild(genLabel);
+    genWrap.appendChild(genSel);
+
+    // Remove button
+    const rmWrap = document.createElement("div");
+    const rmLabel = document.createElement("label");
+    rmLabel.textContent = " ";
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "small-btn";
+    rmBtn.textContent = "Remove";
+    rmBtn.addEventListener("click", () => {
+      row.remove();
+      updateTotalAttending();
     });
-</script>
+    rmWrap.appendChild(rmLabel);
+    rmWrap.appendChild(rmBtn);
 
+    // Default gender by relation
+    relSel.addEventListener("change", () => {
+      const rel = relSel.value;
+      const def = RELATION_DEFAULT_GENDER[rel];
+      if (def && !genSel.value) {
+        genSel.value = def;
+      }
+    });
+
+    row.appendChild(relWrap);
+    row.appendChild(nameWrap);
+    row.appendChild(ageWrap);
+    row.appendChild(genWrap);
+    row.appendChild(rmWrap);
+
+    return row;
+  }
+
+  function addCompanionRow() {
+    hideStatus();
+    if (companionsCount() >= 5) return; // hard limit
+    companionsContainer.appendChild(companionRowTemplate());
+    updateTotalAttending();
+  }
+
+  function readCompanionsOrThrow() {
+    const rows = companionsContainer.querySelectorAll(".comp-row");
+    const companions = [];
+
+    for (const r of rows) {
+      const relation = normalizeBlankToNull(r.querySelector(".comp-relation").value);
+      const name     = normalizeBlankToNull(r.querySelector(".comp-name").value);
+      const ageStr   = normalizeBlankToNull(r.querySelector(".comp-age").value);
+      const gender   = normalizeBlankToNull(r.querySelector(".comp-gender").value);
+
+      // Validate row completeness
+      if (!relation) throw new Error("Each companion must have a relation.");
+      if (!name) throw new Error("Each companion must have a name.");
+
+      let age = null;
+      if (ageStr !== null) {
+        const n = Number(ageStr);
+        if (!Number.isFinite(n) || n < 0 || n > 120) throw new Error("Companion age must be between 0 and 120.");
+        age = n;
+      }
+
+      // IMPORTANT: if blank gender, send null (not empty string) to avoid backend @Pattern failure
+      companions.push({
+        relation,
+        name,
+        age,
+        gender: gender
+      });
+    }
+
+    // backend rule: total max 6 including main guest
+    const total = 1 + companions.length;
+    if (total > 6) {
+      throw new Error("Maximum total attending is 6.");
+    }
+
+    return companions;
+  }
+
+  async function validateTokenOrShowError() {
+    token = qparam("token");
+    if (!token) {
+      showStatus("error", "<strong>Invalid link.</strong> Missing token.");
+      welcomeBox.style.display = "none";
+      return false;
+    }
+
+    try {
+      const res = await fetch(`${API_VALIDATE}?token=${encodeURIComponent(token)}`, { method: "GET" });
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data || !data.ok) {
+        const msg = (data && (data.message || data.error)) ? (data.message || data.error) : "Invalid invitation link.";
+        showStatus("error", `<strong>Cannot open RSVP.</strong><br>${escapeHtml(msg)}`);
+        welcomeBox.style.display = "none";
+        return false;
+      }
+
+      welcomeName.textContent = data.fullName || "Guest";
+      tokenStatusEl.textContent = data.tokenStatus || "ACTIVE";
+      welcomeBox.style.display = "block";
+      hideStatus();
+      return true;
+    } catch (e) {
+      showStatus("error", "<strong>Network error.</strong> Please try again.");
+      welcomeBox.style.display = "none";
+      return false;
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  async function submitRsvp(evt) {
+    evt.preventDefault();
+    hideStatus();
+
+    // Basic HTML required fields
+    if (!token) {
+      showStatus("error", "<strong>Invalid link.</strong> Missing token.");
+      return;
+    }
+
+    // Do not send empty strings for optional patterned fields
+    const mainGender = normalizeBlankToNull(genderEl.value);
+
+    let companions;
+    try {
+      companions = readCompanionsOrThrow();
+    } catch (e) {
+      showStatus("error", `<strong>Please fix companions.</strong><br>${escapeHtml(e.message)}`);
+      return;
+    }
+
+    const total = 1 + companions.length;
+
+    const payload = {
+      token: token,
+      rsvpStatus: attendanceEl.value,        // YES/NO
+      guestsCount: total,                    // computed
+      notes: normalizeBlankToNull(notesEl.value),
+
+      email: normalizeBlankToNull(emailEl.value),
+      phone: normalizeBlankToNull(phoneEl.value),
+      country: normalizeBlankToNull(countryEl.value),
+      gender: mainGender,                    // null or MALE/FEMALE
+      category: normalizeBlankToNull(categoryEl.value),
+
+      companions: companions
+    };
+
+    // Frontend required checks (avoid sending null for required fields)
+    if (!payload.email) {
+      showStatus("error", "<strong>Email is required.</strong>");
+      return;
+    }
+    if (!payload.country) {
+      showStatus("error", "<strong>Country is required.</strong>");
+      return;
+    }
+    if (!payload.category) {
+      showStatus("error", "<strong>Category is required.</strong>");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch(API_RSVP, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data) {
+        showStatus("error", "<strong>Submission failed.</strong> Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      if (data.ok === false) {
+        const msg = data.message || data.error || "Submission failed.";
+        showStatus("error", `<strong>Submission failed.</strong><br>${escapeHtml(msg)}`);
+        setLoading(false);
+        return;
+      }
+
+      // Success banner
+      const fname = (data.fullName || welcomeName.textContent || "Guest");
+      const st = (data.rsvpStatus || payload.rsvpStatus);
+      const gc = (data.guestsCount != null ? data.guestsCount : payload.guestsCount);
+
+      showStatus("success",
+        `<strong>Thank you!</strong> RSVP submitted for <strong>${escapeHtml(fname)}</strong>.<br>
+         Status: <strong>${escapeHtml(st)}</strong>, Total attending: <strong>${escapeHtml(gc)}</strong>`
+      );
+
+      setLoading(false);
+    } catch (e) {
+      showStatus("error", "<strong>Network error.</strong> Please try again.");
+      setLoading(false);
+    }
+  }
+
+  // ---------- INIT ----------
+  document.addEventListener("DOMContentLoaded", async () => {
+    buildCountryDropdown();
+    buildCategoryDropdown();
+    updateTotalAttending();
+
+    addCompanionBtn.addEventListener("click", addCompanionRow);
+    form.addEventListener("submit", submitRsvp);
+
+    await validateTokenOrShowError();
+  });
+
+})();
+</script>
 </body>
 </html>

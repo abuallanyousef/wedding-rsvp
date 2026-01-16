@@ -11,29 +11,39 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
+            // Public RSVP is token-based and called from browser JS => easiest is CSRF disabled.
+            // Later (Phase 2/3), we can enable CSRF for admin HTML forms only.
             .csrf(csrf -> csrf.disable())
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+
             .authorizeHttpRequests(auth -> auth
+                // Allow common static + RSVP page
+                .requestMatchers(
+                    "/", "/index.html", "/rsvp.html", "/favicon.ico",
+                    "/error"
+                ).permitAll()
 
-                // allow the static RSVP page + static assets
-                .requestMatchers("/", "/rsvp.html", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                // Allow static folders (Spring Boot static resources)
+                .requestMatchers(
+                    "/static/**", "/css/**", "/js/**", "/images/**", "/webjars/**"
+                ).permitAll()
 
-                // allow your public GET endpoints
+                // Allow all PUBLIC APIs
                 .requestMatchers("/public/**").permitAll()
 
-                // IMPORTANT: allow POST submit (this is what is currently giving 401)
-                .requestMatchers(HttpMethod.POST, "/public/rsvp").permitAll()
-                .requestMatchers(HttpMethod.POST, "/public/rsvp/**").permitAll()
+                // Allow CORS preflight (if browser sends OPTIONS)
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // allow H2 console
-                .requestMatchers("/h2-console/**").permitAll()
+                // Protect ADMIN endpoints
+                .requestMatchers("/admin/**").authenticated()
 
-                // everything else requires login
-                .anyRequest().authenticated()
+                // Default deny (safer for PROD)
+                .anyRequest().denyAll()
             )
+
+            // Keep Basic Auth for admin (since your admin already uses it)
             .httpBasic(Customizer.withDefaults());
 
         return http.build();
